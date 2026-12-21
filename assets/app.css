@@ -515,13 +515,6 @@ select {
 .brand-logo {
   width: 26px;
   height: 26px;
-  filter: invert(1);
-}
-
-@media (prefers-color-scheme: dark) {
-  .brand-logo {
-    filter: none;
-  }
 }
 
 .brand-name {
