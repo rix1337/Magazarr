@@ -38,3 +38,9 @@ Release CI on `main` keeps the committed version; version comparison and bumps a
 - Form routes still redirect for non-JS use. The UI posts with `Accept: application/json`, treats the redirect as success, and shows JSON error bodies as toasts.
 - Static assets are cached as immutable under a version-and-mtime query key from `ui.asset_url`.
 - Duplicate detection renders PDF first pages; load it lazily per magazine, never on the dashboard poll.
+
+## Quasarr
+
+- `magazarr/quasarr_client.py` speaks Quasarr's DDL API v1 (`/api/v1`, key in `X-Api-Key`). Search results store `ddl://<source>/<release_id>` in `download_url`; `utils.release_source` reads the source from it and from legacy payload links.
+- Legacy payload links in existing rows stay valid: `add_url` re-finds them by title and source, then falls back to the legacy `/api?mode=addurl`.
+- Downloads come back as package slots (`queue_and_history`) so sync, import and the dashboard share one shape. A disconnected downloader raises instead of reporting downloads as gone.

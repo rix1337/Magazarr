@@ -45,7 +45,7 @@ Compose template lives at `docker/docker-compose.yml`. Replace `ghcr.io/your-git
 ## Required Settings
 
 - Quasarr URL and API key.
-- Completed package folders reported by Quasarr must be visible to Magazarr at the exact path returned in Quasarr history.
+- Completed package folders reported by Quasarr must be visible to Magazarr at the exact `output_path` Quasarr reports.
 - Library directory for imported PDFs. Docker defaults to `/library`; local runs default to `library`.
 
 ## Run Quasarr Locally For Testing
@@ -67,11 +67,13 @@ Quasarr still needs working JDownloader credentials and at least one configured 
 
 ## Quasarr Integration
 
-Magazarr uses the Quasarr Newznab/SABnzbd shim:
+Magazarr talks to Quasarr through its DDL API v1 at `/api/v1`, with the API key in the `X-Api-Key` header. It needs a Quasarr release that offers this API.
 
-- Search: `GET /api?t=search&q=<title>&cat=7000&apikey=<key>`
-- Download: `GET /api?mode=addurl&name=<quasarr download link>&cat=docs&apikey=<key>`
-- Import status: `GET /api?mode=history&apikey=<key>`
+- Search: `GET /api/v1/releases?category=7000&q=<title>`, paged until `has_more` is false.
+- Download: `POST /api/v1/downloads` with the release ID and the download category (`docs`).
+- Status and import: `GET /api/v1/downloads`. Magazarr imports a download once it is `import_ready`, then removes it with `DELETE /api/v1/downloads/{id}`.
+
+Magazarr stores each release as `ddl://<source>/<release ID>`. Releases saved before the switch keep their legacy Quasarr links: retrying or unskipping one finds the same release again by title and source, and only falls back to the legacy `/api` endpoint when Quasarr no longer lists it. Downloads already running keep their package IDs, which the DDL API reports as download IDs, so they finish and import without any action.
 
 ## OPDS
 

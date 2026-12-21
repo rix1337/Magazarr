@@ -1,7 +1,5 @@
 # -*- coding: utf-8 -*-
 
-import base64
-import binascii
 import mimetypes
 import re
 import unicodedata
@@ -9,7 +7,8 @@ from dataclasses import dataclass
 from datetime import date, datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from urllib.parse import parse_qs, urlparse
+
+from magazarr.quasarr_client import legacy_payload_fields, parse_release_reference
 
 TOKEN_RE = re.compile(r"[a-z0-9]+", re.IGNORECASE)
 MONTHS = {
@@ -379,14 +378,9 @@ def _month_year_aliases(title: str) -> set[str]:
 
 
 def release_source(download_url: str) -> str:
-    """Source key from a Quasarr payload link (title|url|size|password|imdb|source)."""
-    payload = parse_qs(urlparse(str(download_url or "")).query).get("payload", [""])[0]
-    try:
-        fields = (
-            base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4))
-            .decode("utf-8")
-            .split("|")
-        )
-    except (binascii.Error, UnicodeDecodeError, ValueError):
-        return ""
+    """Source key of a stored release: a DDL reference or a legacy payload link."""
+    parsed = parse_release_reference(download_url)
+    if parsed:
+        return parsed[0]
+    fields = legacy_payload_fields(download_url)
     return fields[5].strip().casefold() if len(fields) >= 6 else ""

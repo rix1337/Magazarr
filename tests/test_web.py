@@ -137,7 +137,7 @@ def test_download_status_includes_quasarr_queue_and_history(tmp_path, monkeypatc
             [
                 {
                     "nzo_id": "Quasarr_docs_456",
-                    "filename": "[Downloading] Magazine Title Two - 2026 06",
+                    "name": "Magazine Title Two - 2026 06",
                     "status": "Downloading",
                     "percentage": 42,
                 }

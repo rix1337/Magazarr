@@ -13,7 +13,7 @@ def fetch_quasarr_downloads(
     settings: Settings, timeout: int | None = None
 ) -> tuple[list[dict], list[dict]]:
     client = QuasarrClient(settings.quasarr_url, settings.quasarr_api_key)
-    return client.queue(timeout=timeout), client.history(timeout=timeout)
+    return client.queue_and_history(timeout=timeout)
 
 
 def sync_download_errors(
@@ -169,16 +169,7 @@ def _downloads_by_title(downloads):
 
 
 def _quasarr_item_title(item) -> str:
-    title = str(item.get("name") or item.get("filename") or "")
-    for prefix in (
-        "[Downloading] ",
-        "[Extracting] ",
-        "[Paused] ",
-        "[Linkgrabber] ",
-        "[CAPTCHA not solved!] ",
-    ):
-        title = title.replace(prefix, "")
-    return title
+    return str(item.get("name") or item.get("filename") or "")
 
 
 def _title_key(value) -> str:

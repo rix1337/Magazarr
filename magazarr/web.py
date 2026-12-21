@@ -704,7 +704,7 @@ def _delete_download_package(
     if download["package_id"]:
         client = QuasarrClient(settings.quasarr_url, settings.quasarr_api_key)
         if not client.delete_package(download["package_id"], download["release_title"]):
-            queue, history = client.queue(), client.history()
+            queue, history = client.queue_and_history()
             by_package, by_title = _download_match_indexes([download])
             if _download_still_in_quasarr(queue, history, by_package, by_title):
                 raise HTTPError(500, "Quasarr package delete failed")
@@ -730,14 +730,6 @@ def _download_title_key(value) -> str:
 def download_card_payload(settings, item, download):
     package_id = str(item.get("nzo_id") or "")
     title = str(item.get("filename") or item.get("name") or download["release_title"])
-    for prefix in (
-        "[Downloading] ",
-        "[Extracting] ",
-        "[Paused] ",
-        "[Linkgrabber] ",
-        "[CAPTCHA not solved!] ",
-    ):
-        title = title.replace(prefix, "")
     return {
         "id": download["id"],
         "package_id": package_id,
